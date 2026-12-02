@@ -1,7 +1,7 @@
 
 from fastapi import APIRouter, Query
 
-from app.database import get_connection, search_users_unsafe
+from app.database import get_connection, search_users_by_name
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -10,9 +10,9 @@ router = APIRouter(prefix="/users", tags=["Users"])
 @router.get("/search-vulnerable")
 def search_users_vulnerable(name: str = Query(..., min_length=1)):
     """
-    Intentionally vulnerable endpoint for CodeQL training.
+    Backward-compatible route alias using the safe query implementation.
     """
-    rows = search_users_unsafe(name)
+    rows = search_users_by_name(name)
 
     return [dict(row) for row in rows]
 
@@ -23,16 +23,7 @@ def search_users(name: str = Query(..., min_length=1)):
     """
     Secure implementation using a parameterized query.
     """
-    query = """
-        SELECT id, name, email
-        FROM users
-        WHERE name LIKE ?
-    """
-
-    search_pattern = f"%{name}%"
-
-    with get_connection() as connection:
-        rows = connection.execute(query, (search_pattern,)).fetchall()
+    rows = search_users_by_name(name)
 
     return [dict(row) for row in rows]
 
