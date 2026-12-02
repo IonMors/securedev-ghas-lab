@@ -48,3 +48,12 @@ def search_users(name: str = Query(..., min_length=1)):
         rows = connection.execute(query, (search_pattern,)).fetchall()
 
     return [dict(row) for row in rows]
+
+@router.get("/count")
+def count_users():
+    with get_connection() as connection:
+        row = connection.execute(
+            "SELECT COUNT(*) FROM users"
+        ).fetchone()
+
+    return {"total_users": row[0]}
