@@ -41,6 +41,18 @@ def search_users_unsafe(name: str):
         return connection.execute(query).fetchall()
 
 
+def get_user_by_email_unsafe(email: str):
+    """Second intentionally vulnerable query for CodeQL training."""
+    query = f"""
+        SELECT id, name, email
+        FROM users
+        WHERE email = '{email}'
+    """
+
+    with get_connection() as connection:
+        return connection.execute(query).fetchone()
+
+
 def initialize_database():
     with get_connection() as connection:
         connection.execute(
