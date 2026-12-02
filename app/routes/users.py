@@ -1,7 +1,12 @@
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 
-from app.database import get_connection, search_users_by_name, search_users_unsafe
+from app.database import (
+    get_connection,
+    get_user_by_email_unsafe,
+    search_users_by_name,
+    search_users_unsafe,
+)
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -26,6 +31,18 @@ def search_users(name: str = Query(..., min_length=1)):
     rows = search_users_by_name(name)
 
     return [dict(row) for row in rows]
+
+
+@router.get("/by-email-vulnerable")
+def get_user_by_email_vulnerable(email: str = Query(..., min_length=1)):
+    """Intentionally vulnerable email lookup for CodeQL training."""
+    row = get_user_by_email_unsafe(email)
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return dict(row)
+
 
 @router.get("/count")
 def count_users():
