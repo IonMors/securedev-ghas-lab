@@ -11,6 +11,23 @@ def get_connection():
     return connection
 
 
+def search_users_unsafe(name: str):
+    """Intentionally vulnerable SQL query for CodeQL training.
+
+    Do not use this pattern in production. The user-controlled value is
+    interpolated directly into the SQL statement instead of being bound as a
+    parameter.
+    """
+    query = f"""
+        SELECT id, name, email
+        FROM users
+        WHERE name LIKE '%{name}%'
+    """
+
+    with get_connection() as connection:
+        return connection.execute(query).fetchall()
+
+
 def initialize_database():
     with get_connection() as connection:
         connection.execute(
