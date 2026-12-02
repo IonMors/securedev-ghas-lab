@@ -25,32 +25,16 @@ def search_users_by_name(name: str):
         return connection.execute(query, (search_pattern,)).fetchall()
 
 
-def search_users_unsafe(name: str):
-    """Intentionally vulnerable query for the CodeQL training lab.
-
-    Do not copy this pattern into production code. The input is interpolated
-    directly into the SQL statement instead of being passed as a parameter.
-    """
-    query = f"""
+def get_user_by_email(email: str):
+    """Return a user by email using a parameterized query."""
+    query = """
         SELECT id, name, email
         FROM users
-        WHERE name LIKE '%{name}%'
+        WHERE email = ?
     """
 
     with get_connection() as connection:
-        return connection.execute(query).fetchall()
-
-
-def get_user_by_email_unsafe(email: str):
-    """Second intentionally vulnerable query for CodeQL training."""
-    query = f"""
-        SELECT id, name, email
-        FROM users
-        WHERE email = '{email}'
-    """
-
-    with get_connection() as connection:
-        return connection.execute(query).fetchone()
+        return connection.execute(query, (email,)).fetchone()
 
 
 def initialize_database():
