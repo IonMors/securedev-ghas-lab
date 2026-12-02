@@ -1,0 +1,12 @@
+# Default owner for all files
+* @IonMors 
+
+# Application code
+/app/ @IonMors 
+
+# Security configuration
+/.github/ @IonMors 
+
+# Security documentation
+/SECURITY.md @IonMors 
+/docs/ @IonMors 
