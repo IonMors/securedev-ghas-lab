@@ -11,6 +11,20 @@ def get_connection():
     return connection
 
 
+def search_users_by_name(name: str):
+    """Return users whose names contain the supplied search text safely."""
+    query = """
+        SELECT id, name, email
+        FROM users
+        WHERE name LIKE ?
+    """
+
+    search_pattern = f"%{name}%"
+
+    with get_connection() as connection:
+        return connection.execute(query, (search_pattern,)).fetchall()
+
+
 def initialize_database():
     with get_connection() as connection:
         connection.execute(
