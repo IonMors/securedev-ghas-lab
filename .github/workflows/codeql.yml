@@ -12,15 +12,16 @@ on:
     - cron: "30 3 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  actions: read
-  security-events: write
+permissions: {}
 
 jobs:
   codeql:
     name: Analyze Python with CodeQL
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
 
     steps:
       - name: Checkout repository
