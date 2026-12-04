@@ -33,6 +33,74 @@ Day 1: Repository setup and security architecture completed.
 - [Security Architecture](docs/security-architecture.md)
 - [Security Policy](SECURITY.md)
 
+## CodeQL Workflow Permissions
+
+The CodeQL workflow uses least-privilege `GITHUB_TOKEN` permissions. The
+workflow defaults to no permissions, while the `codeql` job grants only the
+access it needs:
+
+```yaml
+permissions: {}
+
+jobs:
+  codeql:
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+```
+
+- `contents: read` allows the workflow to check out repository code.
+- `actions: read` allows CodeQL to read required GitHub Actions data.
+- `security-events: write` allows CodeQL to upload analysis results.
+
+Keeping the default permissions empty limits the workflow's token access and
+reduces the impact of an accidental or malicious change to a workflow step.
+
+## Secure Handling of Secrets
+
+GitHub Actions supports several types of secrets:
+
+- Repository secrets
+- Environment secrets
+- Organization secrets
+
+For example, a workflow might need a token to authenticate to an external
+service.
+
+### Unsafe pattern
+
+```yaml
+- name: Authenticate
+  run: |
+    echo "Token is ${{ secrets.API_TOKEN }}"
+```
+
+This unnecessarily places the secret in the shell command and risks exposing
+it through logs or command processing.
+
+### Safer pattern
+
+```yaml
+- name: Authenticate
+  env:
+    API_TOKEN: ${{ secrets.API_TOKEN }}
+  run: |
+    some-cli login --token "$API_TOKEN"
+```
+
+The secret is passed through an environment variable rather than interpolated
+directly into the shell script.
+
+Important rules:
+
+1. Never print secrets using `echo`, `printenv`, or debugging statements.
+2. Never put credentials directly in workflow YAML.
+3. Avoid passing secrets to third-party actions unless necessary and trusted.
+4. Scope secrets to the job or step that needs them.
+5. Prefer short-lived credentials and OIDC federation over long-lived cloud
+   access keys where supported.
+
 ## Resolving Push Protection Blocks
 
 GitHub push protection can reject a push when a commit being pushed contains a detected secret. Deleting the file in a later commit does not remove its contents from the earlier commit; rewrite the commit that introduced the content.
