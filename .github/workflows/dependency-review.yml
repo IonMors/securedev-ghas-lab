@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   dependency-review:
+    name: Review dependency changes
     runs-on: ubuntu-latest
 
     steps:
